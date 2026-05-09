@@ -9,15 +9,21 @@ const app = express();
 app.use(express.json());
 
 // this code will setup db connection and create db
-/// i have used cloud db (railway) so we can access the db anywhere while local db can work in local enviorment only
-const db = mysql.createPool({
+const db = mysql.createConnection({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  port: process.env.DB_PORT,
-  waitForConnections: true,
-  connectionLimit: 10,
+});
+
+db.connect((err) => {
+  if (err) {
+    console.log("DB Connection Failed");
+    console.log(err);
+    return;
+  }
+
+  console.log("MySQL Connected");
 });
 
 // testing API
@@ -43,7 +49,7 @@ app.post("/addSchool", async (req, res) => {
   }
 
   const query = `
-        INSERT INTO schools
+        INSERT INTO school
         (name, address, latitude, longitude)
         VALUES (?, ?, ?, ?)
     `;
